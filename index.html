@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Garden Bar — Bar & Mini Golf · Larnaca, Cyprus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Karla:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Karla', sans-serif;
+      background: #0a1a10;
+      color: #f0e8d8;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    :root {
+      --g0: #060f08;
+      --g1: #0a1a10;
+      --g2: #112215;
+      --g3: #1a3320;
+      --g4: #244530;
+      --g5: #2d5a3d;
+      --amber: #c86a1e;
+      --amber2: #e07e28;
+      --gold: #c8962a;
+      --gold2: #e8b840;
+      --gold3: #f5d060;
+      --cream: #f0e8d8;
+      --cream2: #dfd4be;
+      --muted: rgba(240,232,216,0.55);
+      --border: rgba(240,232,216,0.1);
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--g1); }
+    ::-webkit-scrollbar-thumb { background: var(--g4); border-radius: 3px; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 200;
+      padding: 20px 0;
+      transition: all 0.4s ease;
+    }
+    nav.scrolled {
+      background: rgba(6,15,8,0.92);
+      backdrop-filter: blur(20px);
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner { max-width: 1200px; margin: 0 auto; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; }
+    .nav-logo { text-decoration: none; display: flex; align-items: center; gap: 10px; }
+    .logo-mark {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--g4), var(--g5));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid rgba(200,150,42,0.3);
+    }
+    .logo-mark svg { width: 22px; height: 22px; }
+    .logo-text { font-family: 'Playfair Display', serif; font-size: 16px; color: var(--cream); line-height: 1.2; }
+    .logo-text small { display: block; font-family: 'Karla', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); }
+    .nav-links { display: flex; align-items: center; gap: 8px; list-style: none; }
+    .nav-links a { font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; padding: 7px 14px; border-radius: 8px; transition: all 0.2s; }
+    .nav-links a:hover { color: var(--cream); background: rgba(255,255,255,0.06); }
+    .nav-book { background: var(--amber) !important; color: var(--cream) !important; font-weight: 700 !important; padding: 8px 20px !important; }
+    .nav-book:hover { background: var(--amber2) !important; transform: translateY(-1px); }
+    .hamburger { display: none; flex-direction: column; gap: 4px; background: none; border: none; cursor: pointer; padding: 6px; }
+    .hamburger span { display: block; width: 22px; height: 2px; background: var(--cream); border-radius: 2px; transition: all 0.25s; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100dvh;
+      display: flex; align-items: center;
+      position: relative; overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 100% 80% at 70% 30%, rgba(200,106,30,0.12) 0%, transparent 55%),
+                  radial-gradient(ellipse 60% 70% at 15% 80%, rgba(45,90,61,0.35) 0%, transparent 55%),
+                  linear-gradient(170deg, #060f08 0%, #0e2015 40%, #152a1a 100%);
+    }
+    /* Animated particles */
+    .particles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      animation: float-up linear infinite;
+      opacity: 0;
+    }
+    @keyframes float-up {
+      0%   { transform: translateY(0) translateX(0) scale(0); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 0.6; }
+      100% { transform: translateY(-100vh) translateX(var(--dx, 0px)) scale(1); opacity: 0; }
+    }
+    /* Fairy string lights */
+    .lights-container { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .wire {
+      position: absolute; top: 0; width: 1px; height: 100%;
+      background: linear-gradient(to bottom, transparent, rgba(180,140,40,0.06) 20%, rgba(180,140,40,0.04) 80%, transparent);
+    }
+    .bulb {
+      position: absolute; left: -3px;
+      width: 7px; height: 9px;
+      border-radius: 50% 50% 45% 45% / 55% 55% 45% 45%;
+      background: radial-gradient(circle at 45% 35%, #fff9e0 0%, #f0c830 30%, #d09020 70%);
+      box-shadow: 0 0 6px 3px rgba(240,200,48,0.45), 0 0 14px 6px rgba(240,200,48,0.18);
+      animation: glow var(--dur, 3s) ease-in-out infinite var(--delay, 0s);
+    }
+    @keyframes glow {
+      0%, 100% { opacity: 1; box-shadow: 0 0 6px 3px rgba(240,200,48,0.45), 0 0 14px 6px rgba(240,200,48,0.18); }
+      40%       { opacity: 0.7; box-shadow: 0 0 4px 2px rgba(240,200,48,0.25), 0 0 8px 4px rgba(240,200,48,0.1); }
+      60%       { opacity: 0.9; }
+    }
+    /* Big leaf decorations */
+    .leaf-deco { position: absolute; pointer-events: none; }
+    .leaf-deco svg { display: block; }
+
+    .hero-inner { position: relative; z-index: 2; max-width: 1200px; margin: 0 auto; padding: 0 28px; width: 100%; }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(200,150,42,0.1); border: 1px solid rgba(200,150,42,0.25);
+      border-radius: 100px; padding: 7px 18px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--gold2); margin-bottom: 24px;
+      animation: fade-down 0.8s ease both;
+    }
+    .hero-eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: #4caf70; box-shadow: 0 0 6px #4caf70; animation: pulse-dot 2s ease-in-out infinite; }
+    @keyframes pulse-dot { 0%,100%{transform:scale(1);opacity:1;} 50%{transform:scale(1.5);opacity:0.7;} }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(52px, 8vw, 100px);
+      line-height: 1.0;
+      color: var(--cream);
+      margin-bottom: 8px;
+      animation: fade-up 0.9s ease 0.1s both;
+    }
+    .hero h1 em { font-style: italic; color: var(--gold2); display: block; }
+    .hero-tagline {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(18px, 2.5vw, 28px);
+      color: var(--muted);
+      margin-bottom: 20px;
+      animation: fade-up 0.9s ease 0.2s both;
+    }
+    .hero-desc {
+      font-size: 17px; line-height: 1.8; color: var(--muted);
+      max-width: 520px; margin-bottom: 40px;
+      animation: fade-up 0.9s ease 0.3s both;
+    }
+    .hero-pills {
+      display: flex; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 40px;
+      animation: fade-up 0.9s ease 0.35s both;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 100px; padding: 7px 16px;
+      font-size: 13px; font-weight: 600; color: var(--cream2);
+    }
+    .pill svg { width: 14px; height: 14px; color: var(--gold2); }
+    .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; animation: fade-up 0.9s ease 0.4s both; }
+
+    @keyframes fade-up { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes fade-down { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
+
+    .btn-main {
+      display: inline-flex; align-items: center; gap: 9px;
+      background: linear-gradient(135deg, var(--amber), var(--amber2));
+      color: #fff; padding: 15px 30px; border-radius: 10px;
+      font-size: 15px; font-weight: 700; text-decoration: none;
+      box-shadow: 0 4px 24px rgba(200,106,30,0.35);
+      transition: all 0.25s; position: relative; overflow: hidden;
+    }
+    .btn-main::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.1) 100%);
+      opacity: 0; transition: opacity 0.25s;
+    }
+    .btn-main:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(200,106,30,0.45); }
+    .btn-main:hover::after { opacity: 1; }
+    .btn-main svg { width: 18px; height: 18px; }
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 9px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15);
+      color: var(--cream); padding: 15px 30px; border-radius: 10px;
+      font-size: 15px; font-weight: 600; text-decoration: none;
+      transition: all 0.25s;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.25); transform: translateY(-2px); }
+    .btn-ghost svg { width: 18px; height: 18px; }
+
+    /* ── WHAT WE OFFER (3-block) ── */
+    .offers {
+      background: var(--g2);
+      padding: 0;
+    }
+    .offers-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+    }
+    .offer-block {
+      padding: 56px 40px;
+      border-right: 1px solid var(--border);
+      position: relative; overflow: hidden;
+      transition: background 0.3s;
+      cursor: default;
+    }
+    .offer-block:last-child { border-right: none; }
+    .offer-block::before {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+    .offer-block:nth-child(1)::before { background: linear-gradient(90deg, var(--g5), var(--gold)); }
+    .offer-block:nth-child(2)::before { background: linear-gradient(90deg, var(--amber), var(--gold2)); }
+    .offer-block:nth-child(3)::before { background: linear-gradient(90deg, var(--gold), var(--amber2)); }
+    .offer-block:hover { background: rgba(255,255,255,0.02); }
+    .offer-block:hover::before { transform: scaleX(1); }
+    .offer-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 60px; font-weight: 700;
+      color: rgba(255,255,255,0.04);
+      line-height: 1; margin-bottom: -20px;
+      user-select: none;
+    }
+    .offer-icon {
+      width: 56px; height: 56px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px;
+    }
+    .offer-icon svg { width: 28px; height: 28px; }
+    .oi-green { background: rgba(45,90,61,0.3); border: 1px solid rgba(45,90,61,0.5); }
+    .oi-green svg { color: #6dbe8a; }
+    .oi-amber { background: rgba(200,106,30,0.2); border: 1px solid rgba(200,106,30,0.35); }
+    .oi-amber svg { color: var(--amber2); }
+    .oi-gold  { background: rgba(200,150,42,0.15); border: 1px solid rgba(200,150,42,0.3); }
+    .oi-gold  svg { color: var(--gold2); }
+    .offer-block h3 { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--cream); margin-bottom: 10px; }
+    .offer-block p { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+    /* ── SECTION SHELL ── */
+    .sec { padding: 100px 0; }
+    .sec-sm { padding: 70px 0; }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 28px; }
+    .label {
+      display: inline-block; font-size: 10px; font-weight: 800;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--gold2); margin-bottom: 14px;
+    }
+    .sec-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(34px, 5vw, 56px);
+      color: var(--cream); line-height: 1.15;
+      margin-bottom: 18px;
+    }
+    .sec-title em { font-style: italic; color: var(--gold2); }
+    .sec-body { font-size: 17px; line-height: 1.8; color: var(--muted); max-width: 540px; }
+
+    /* ── DIVIDER ── */
+    .gold-line {
+      width: 100%; height: 1px;
+      background: linear-gradient(90deg, transparent 0%, var(--gold) 50%, transparent 100%);
+      opacity: 0.25;
+    }
+
+    /* ── MINI GOLF (HERO SECTION) ── */
+    .golf-section {
+      background: var(--g1);
+      position: relative; overflow: hidden;
+    }
+    .golf-section::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 80% 50%, rgba(200,150,42,0.08) 0%, transparent 60%),
+                  radial-gradient(ellipse 50% 70% at 0% 50%, rgba(45,90,61,0.2) 0%, transparent 50%);
+    }
+    .golf-inner { position: relative; z-index: 1; }
+    .golf-split {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 80px; align-items: center;
+    }
+    .golf-features {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 14px; margin-top: 36px;
+    }
+    .golf-feat {
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px;
+      transition: all 0.3s;
+    }
+    .golf-feat:hover { background: rgba(255,255,255,0.06); border-color: rgba(200,150,42,0.2); transform: translateY(-3px); }
+    .golf-feat-icon { font-size: 24px; margin-bottom: 8px; }
+    .golf-feat h4 { font-size: 14px; font-weight: 700; color: var(--cream); margin-bottom: 4px; }
+    .golf-feat p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+    /* Golf visual side */
+    .golf-visual { position: relative; }
+    .golf-card-main {
+      background: linear-gradient(145deg, var(--g3), var(--g4));
+      border: 1px solid rgba(200,150,42,0.2);
+      border-radius: 24px; padding: 48px 40px;
+      position: relative; overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.5);
+    }
+    .golf-card-main::before {
+      content: ''; position: absolute;
+      top: -80px; right: -80px;
+      width: 300px; height: 300px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(200,150,42,0.12) 0%, transparent 65%);
+    }
+    .golf-big-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 110px; font-weight: 700; line-height: 1;
+      background: linear-gradient(135deg, var(--gold), var(--gold2), var(--gold3));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: -10px;
+    }
+    .golf-price-label { font-size: 16px; font-weight: 700; color: var(--cream2); margin-bottom: 6px; }
+    .golf-price-sub { font-size: 14px; color: var(--muted); margin-bottom: 32px; }
+    .golf-includes {
+      display: flex; flex-direction: column; gap: 10px;
+      margin-bottom: 32px;
+    }
+    .gi-row {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 14px; font-weight: 600; color: var(--cream2);
+    }
+    .gi-row svg { width: 16px; height: 16px; color: var(--amber2); flex-shrink: 0; }
+    .golf-hours {
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(45,90,61,0.25); border: 1px solid rgba(45,90,61,0.4);
+      border-radius: 10px; padding: 12px 16px;
+      font-size: 14px; font-weight: 700; color: var(--cream);
+      margin-bottom: 24px;
+    }
+    .golf-hours svg { width: 16px; height: 16px; color: var(--gold2); }
+    .golf-hours .open-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #4caf70; box-shadow: 0 0 8px #4caf70;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    /* Floating badge */
+    .float-badge {
+      position: absolute; top: -20px; right: -20px;
+      background: var(--amber);
+      border-radius: 16px; padding: 14px 18px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(200,106,30,0.4);
+      animation: bob 3s ease-in-out infinite;
+    }
+    @keyframes bob { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-8px);} }
+    .float-badge .fb-num { font-family:'Playfair Display',serif; font-size:28px; font-weight:700; color:#fff; line-height:1; }
+    .float-badge .fb-lbl { font-size:11px; font-weight:700; color:rgba(255,255,255,0.8); letter-spacing:0.06em; }
+
+    /* ── ATMOSPHERE (bar + garden) ── */
+    .atm-section { background: var(--g2); }
+    .atm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+    .atm-cards { display: flex; flex-direction: column; gap: 20px; }
+    .atm-card {
+      background: var(--g3); border: 1px solid var(--border);
+      border-radius: 16px; padding: 28px;
+      display: flex; gap: 20px; align-items: flex-start;
+      transition: all 0.3s;
+    }
+    .atm-card:hover { border-color: rgba(200,150,42,0.25); transform: translateX(6px); }
+    .atm-card-icon {
+      width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .atm-card-icon svg { width: 24px; height: 24px; }
+    .atm-card-icon.green { background: rgba(45,90,61,0.3); border: 1px solid rgba(45,90,61,0.5); }
+    .atm-card-icon.green svg { color: #6dbe8a; }
+    .atm-card-icon.amber { background: rgba(200,106,30,0.2); border: 1px solid rgba(200,106,30,0.35); }
+    .atm-card-icon.amber svg { color: var(--amber2); }
+    .atm-card-icon.gold { background: rgba(200,150,42,0.15); border: 1px solid rgba(200,150,42,0.3); }
+    .atm-card-icon.gold svg { color: var(--gold2); }
+    .atm-card h3 { font-size: 18px; color: var(--cream); margin-bottom: 6px; }
+    .atm-card p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+    .atm-visual {
+      background: linear-gradient(145deg, var(--g3), var(--g2));
+      border: 1px solid var(--border);
+      border-radius: 24px; padding: 48px;
+      position: relative; overflow: hidden;
+      min-height: 400px;
+      display: flex; flex-direction: column; justify-content: flex-end;
+    }
+    .atm-visual::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(200,150,42,0.12) 0%, transparent 60%);
+    }
+    /* Animated light strings in visual */
+    .vis-lights { position: absolute; inset: 0; pointer-events: none; }
+    .vis-wire {
+      position: absolute; top: 0; height: 100%; width: 1px;
+      background: linear-gradient(to bottom, rgba(200,150,42,0.15), rgba(200,150,42,0.08));
+    }
+    .vis-bulb {
+      position: absolute; left: -3px;
+      width: 6px; height: 8px;
+      border-radius: 50% 50% 45% 45% / 55% 55% 45% 45%;
+      background: radial-gradient(circle at 45% 35%, #fff9e0, #e8b030);
+      box-shadow: 0 0 8px 4px rgba(230,170,40,0.5);
+      animation: glow var(--dur, 3s) ease-in-out infinite var(--delay, 0s);
+    }
+    .atm-quote {
+      position: relative; z-index: 1;
+      font-family: 'Playfair Display', serif;
+      font-style: italic; font-size: 26px;
+      color: var(--cream); line-height: 1.4;
+      margin-bottom: 16px;
+    }
+    .atm-sub { position: relative; z-index: 1; font-size: 13px; color: var(--muted); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+
+    /* ── EVENTS ── */
+    .events-section { background: var(--g1); }
+    .events-header { text-align: center; margin-bottom: 64px; }
+    .events-header .sec-body { margin: 0 auto; }
+    .ev-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 20px; margin-bottom: 48px;
+    }
+    .ev-card {
+      border-radius: 18px; overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--g2);
+      transition: all 0.35s;
+      position: relative;
+    }
+    .ev-card:hover { transform: translateY(-8px); border-color: rgba(200,150,42,0.25); box-shadow: 0 24px 60px rgba(0,0,0,0.4); }
+    .ev-top {
+      height: 180px; display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .ev-top svg { width: 56px; height: 56px; opacity: 0.4; transition: all 0.35s; }
+    .ev-card:hover .ev-top svg { opacity: 0.7; transform: scale(1.1); }
+    .ev-top-1 { background: linear-gradient(145deg, #112218, #1d3828); }
+    .ev-top-2 { background: linear-gradient(145deg, #1e1208, #342010); }
+    .ev-top-3 { background: linear-gradient(145deg, #101820, #1a2a35); }
+    .ev-body { padding: 24px; }
+    .ev-body h3 { font-family:'Playfair Display',serif; font-size:20px; color:var(--cream); margin-bottom:8px; }
+    .ev-body p { font-size:14px; color:var(--muted); line-height:1.6; }
+    .ev-tag {
+      position: absolute; top: 14px; right: 14px;
+      background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 6px; padding: 4px 10px;
+      font-size: 11px; font-weight: 700; color: var(--cream2);
+    }
+    .booking-strip {
+      background: linear-gradient(135deg, rgba(200,106,30,0.12), rgba(200,150,42,0.08));
+      border: 1px solid rgba(200,106,30,0.2);
+      border-radius: 20px; padding: 48px;
+      display: flex; align-items: center; justify-content: space-between; gap: 32px;
+      flex-wrap: wrap;
+    }
+    .booking-strip h3 { font-family:'Playfair Display',serif; font-size:28px; color:var(--cream); margin-bottom:6px; }
+    .booking-strip p { font-size:16px; color:var(--muted); }
+    .booking-actions { display:flex; gap:12px; flex-wrap:wrap; flex-shrink:0; }
+
+    /* ── CONTACT ── */
+    .contact-section { background: var(--g2); }
+    .contact-grid { display:grid; grid-template-columns:1.1fr 0.9fr; gap:80px; align-items:start; }
+    .contact-info .sec-title { margin-bottom:12px; }
+    .contact-info > p { font-size:16px; color:var(--muted); line-height:1.8; margin-bottom:40px; }
+    .cinfo-list { display:flex; flex-direction:column; gap:22px; }
+    .cinfo-item { display:flex; align-items:flex-start; gap:16px; }
+    .cinfo-icon {
+      width:46px; height:46px; border-radius:12px; flex-shrink:0;
+      background:rgba(200,150,42,0.1); border:1px solid rgba(200,150,42,0.2);
+      display:flex; align-items:center; justify-content:center;
+    }
+    .cinfo-icon svg { width:20px; height:20px; color:var(--gold2); }
+    .cinfo-lbl { font-size:11px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:var(--gold2); margin-bottom:4px; }
+    .cinfo-val { font-size:15px; color:var(--cream2); line-height:1.5; }
+    .cinfo-val a { color:var(--cream2); text-decoration:none; transition:color 0.2s; }
+    .cinfo-val a:hover { color:var(--gold2); }
+    .socials { display:flex; gap:10px; margin-top:36px; }
+    .soc-btn {
+      width:46px; height:46px;
+      background:rgba(255,255,255,0.05); border:1px solid var(--border);
+      border-radius:12px; display:flex; align-items:center; justify-content:center;
+      text-decoration:none; transition:all 0.25s;
+    }
+    .soc-btn:hover { background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.2); transform:translateY(-2px); }
+    .soc-btn svg { width:20px; height:20px; color:var(--cream); }
+    .map-box {
+      border-radius:20px; overflow:hidden;
+      border:1px solid var(--border);
+      background: var(--g3);
+    }
+    .map-header {
+      padding:20px 24px;
+      border-bottom:1px solid var(--border);
+      display:flex; align-items:center; gap:10px;
+    }
+    .map-header svg { width:18px; height:18px; color:var(--amber2); }
+    .map-header span { font-size:14px; font-weight:700; color:var(--cream); }
+    .map-area {
+      height:320px; display:flex; align-items:center; justify-content:center;
+      background:linear-gradient(145deg, var(--g2), var(--g3));
+      flex-direction:column; gap:16px;
+      position:relative; overflow:hidden;
+    }
+    .map-area::before {
+      content:''; position:absolute; inset:0;
+      background:radial-gradient(ellipse 60% 60% at 50% 50%, rgba(45,90,61,0.2) 0%, transparent 70%);
+    }
+    .map-pin-anim { animation: pin-bounce 2s ease-in-out infinite; }
+    @keyframes pin-bounce { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-6px);} }
+    .map-area svg { width:52px; height:52px; color:var(--amber2); opacity:0.7; }
+    .map-area p { font-size:15px; color:var(--cream2); text-align:center; font-weight:600; }
+    .map-area small { font-size:13px; color:var(--muted); }
+    .map-link-btn {
+      display:inline-flex; align-items:center; gap:7px;
+      background:var(--amber); color:#fff;
+      padding:10px 20px; border-radius:8px;
+      font-size:13px; font-weight:700; text-decoration:none;
+      transition:all 0.2s; position:relative; z-index:1;
+    }
+    .map-link-btn:hover { background:var(--amber2); transform:translateY(-1px); }
+    .map-link-btn svg { width:14px; height:14px; }
+
+    /* ── FOOTER ── */
+    footer {
+      background:var(--g0);
+      border-top:1px solid var(--border);
+      padding:36px 0;
+    }
+    .foot-inner {
+      max-width:1200px; margin:0 auto; padding:0 28px;
+      display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:wrap;
+    }
+    .foot-brand { display:flex; align-items:center; gap:10px; }
+    .foot-name { font-family:'Playfair Display',serif; font-size:16px; color:var(--cream); }
+    .foot-name small { display:block; font-family:'Karla',sans-serif; font-size:11px; color:var(--muted); }
+    .foot-links { display:flex; gap:20px; list-style:none; }
+    .foot-links a { font-size:13px; color:var(--muted); text-decoration:none; }
+    .foot-links a:hover { color:var(--cream); }
+    .foot-copy { font-size:13px; color:var(--muted); }
+
+    /* ── SCROLL REVEAL ── */
+    .sr { opacity:0; transform:translateY(36px); transition:opacity 0.65s ease, transform 0.65s ease; }
+    .sr.in { opacity:1; transform:translateY(0); }
+    .sr-l { opacity:0; transform:translateX(-36px); transition:opacity 0.65s ease, transform 0.65s ease; }
+    .sr-l.in { opacity:1; transform:translateX(0); }
+    .sr-r { opacity:0; transform:translateX(36px); transition:opacity 0.65s ease, transform 0.65s ease; }
+    .sr-r.in { opacity:1; transform:translateX(0); }
+    .d1{transition-delay:.1s} .d2{transition-delay:.2s} .d3{transition-delay:.3s} .d4{transition-delay:.4s}
+
+    @media(prefers-reduced-motion:reduce){
+      .sr,.sr-l,.sr-r{opacity:1;transform:none;transition:none;}
+      .float-badge,.hero-scroll,.map-pin-anim{animation:none;}
+      .bulb,.vis-bulb{animation:none;}
+      .particle{animation:none;opacity:0;}
+    }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:1024px){
+      .golf-split{grid-template-columns:1fr;gap:48px;}
+      .atm-grid{grid-template-columns:1fr;gap:48px;}
+      .contact-grid{grid-template-columns:1fr;gap:48px;}
+      .golf-visual{max-width:480px;}
+    }
+    @media(max-width:768px){
+      .hamburger{display:flex;}
+      .nav-links{display:none;}
+      .offers-grid{grid-template-columns:1fr;}
+      .offer-block{border-right:none;border-bottom:1px solid var(--border);padding:40px 28px;}
+      .offer-block:last-child{border-bottom:none;}
+      .ev-grid{grid-template-columns:1fr;}
+      .booking-strip{flex-direction:column;align-items:flex-start;}
+      .golf-features{grid-template-columns:1fr;}
+    }
+    @media(max-width:480px){
+      .hero-btns{flex-direction:column;}
+      .atm-card{flex-direction:column;gap:12px;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav id="nav">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo" aria-label="The Garden Bar">
+      <div class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#6dbe8a" stroke-width="1.8">
+          <path d="M12 2c-4 4-6 8-6 11a6 6 0 0012 0c0-3-2-7-6-11z"/>
+          <path d="M12 2v20M9 8l3 2M15 12l-3 2M9 16l3 2" opacity="0.6"/>
+        </svg>
+      </div>
+      <div class="logo-text">
+        The Garden Bar
+        <small>Larnaca, Cyprus</small>
+      </div>
+    </a>
+    <ul class="nav-links" aria-label="Navigation">
+      <li><a href="#about">The Bar</a></li>
+      <li><a href="#golf">Mini Golf</a></li>
+      <li><a href="#events">Events</a></li>
+      <li><a href="#contact" class="nav-book">Book Now</a></li>
+    </ul>
+    <button class="hamburger" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero" id="home" aria-label="Hero">
+  <div class="hero-bg"></div>
+
+  <!-- Particles -->
+  <div class="particles" aria-hidden="true" id="particles"></div>
+
+  <!-- Fairy lights -->
+  <div class="lights-container" aria-hidden="true">
+    <div class="wire" style="left:6%">
+      <div class="bulb" style="top:12%;--dur:3.2s;--delay:0s"></div>
+      <div class="bulb" style="top:28%;--dur:4s;--delay:0.7s"></div>
+      <div class="bulb" style="top:48%;--dur:2.8s;--delay:1.3s"></div>
+      <div class="bulb" style="top:68%;--dur:3.6s;--delay:0.3s"></div>
+    </div>
+    <div class="wire" style="left:14%">
+      <div class="bulb" style="top:20%;--dur:3.8s;--delay:1s"></div>
+      <div class="bulb" style="top:40%;--dur:3s;--delay:0.4s"></div>
+      <div class="bulb" style="top:62%;--dur:4.2s;--delay:1.8s"></div>
+    </div>
+    <div class="wire" style="left:72%">
+      <div class="bulb" style="top:8%;--dur:3.5s;--delay:0.6s"></div>
+      <div class="bulb" style="top:25%;--dur:2.9s;--delay:1.4s"></div>
+      <div class="bulb" style="top:44%;--dur:3.7s;--delay:0.2s"></div>
+      <div class="bulb" style="top:64%;--dur:4.1s;--delay:1.1s"></div>
+    </div>
+    <div class="wire" style="left:84%">
+      <div class="bulb" style="top:18%;--dur:3.3s;--delay:0.9s"></div>
+      <div class="bulb" style="top:38%;--dur:4.4s;--delay:0.5s"></div>
+      <div class="bulb" style="top:60%;--dur:3.1s;--delay:1.6s"></div>
+    </div>
+    <div class="wire" style="left:92%">
+      <div class="bulb" style="top:30%;--dur:3.9s;--delay:0.1s"></div>
+      <div class="bulb" style="top:52%;--dur:3.4s;--delay:1.2s"></div>
+      <div class="bulb" style="top:72%;--dur:4.3s;--delay:0.8s"></div>
+    </div>
+  </div>
+
+  <!-- Big leaf decoration -->
+  <svg class="leaf-deco" style="right:-60px;top:-80px;width:420px;height:420px;opacity:0.06;" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+    <path d="M100 5 C30 35 5 95 15 165 C28 140 55 115 100 95 C145 75 170 55 185 30 C162 12 132 -5 100 5Z" fill="#4a9060"/>
+    <line x1="100" y1="5" x2="45" y2="165" stroke="#6db880" stroke-width="2.5" opacity="0.5"/>
+    <line x1="78" y1="58" x2="25" y2="80"  stroke="#6db880" stroke-width="1.5" opacity="0.4"/>
+    <line x1="88" y1="92" x2="30" y2="118" stroke="#6db880" stroke-width="1.5" opacity="0.4"/>
+    <line x1="75" y1="128" x2="22" y2="148" stroke="#6db880" stroke-width="1.5" opacity="0.4"/>
+  </svg>
+  <svg class="leaf-deco" style="left:-40px;bottom:-60px;width:360px;height:360px;opacity:0.05;transform:rotate(180deg) scaleX(-1);" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+    <path d="M100 5 C30 35 5 95 15 165 C28 140 55 115 100 95 C145 75 170 55 185 30 C162 12 132 -5 100 5Z" fill="#4a9060"/>
+  </svg>
+
+  <div class="hero-inner">
+    <div class="hero-eyebrow">
+      <span class="dot"></span>
+      Open Daily · 5 PM – 11 PM · Larnaca
+    </div>
+    <h1>
+      The Garden
+      <em>Bar</em>
+    </h1>
+    <p class="hero-tagline">Outdoor Bar &amp; Mini Golf Venue</p>
+    <p class="hero-desc">Larnaca's most unique outdoor destination. Great drinks, fairy-lit garden, landmark-themed mini golf, and the perfect setting for birthdays, christenings &amp; parties.</p>
+    <div class="hero-pills">
+      <div class="pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M12 11v8M9 16h6"/></svg>
+        Mini Golf
+      </div>
+      <div class="pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/></svg>
+        Private Events
+      </div>
+      <div class="pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+        Parties &amp; Celebrations
+      </div>
+      <div class="pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+        Outdoor Garden
+      </div>
+    </div>
+    <div class="hero-btns">
+      <a href="#golf" class="btn-main">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M12 11v8M9 16h6"/></svg>
+        Explore Mini Golf
+      </a>
+      <a href="#contact" class="btn-ghost">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.05 1.18 2 2 0 012 .01h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+        Book a Table
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ── WHAT WE OFFER ── -->
+<div class="offers" aria-label="What we offer">
+  <div class="offers-grid">
+    <div class="offer-block sr">
+      <div class="offer-num" aria-hidden="true">01</div>
+      <div class="offer-icon oi-green" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </div>
+      <h3>Outdoor Bar &amp; Garden</h3>
+      <p>A lush garden setting with ambient fairy lights, wooden seating, and a relaxed atmosphere. Perfect for a beautiful evening in Larnaca under the stars.</p>
+    </div>
+    <div class="offer-block sr d1">
+      <div class="offer-num" aria-hidden="true">02</div>
+      <div class="offer-icon oi-amber" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="8" r="3"/><path d="M12 11v8M9 16h6"/>
+        </svg>
+      </div>
+      <h3>Putt Putt Mini Golf</h3>
+      <p>Larnaca's landmark-themed 9-hole mini golf course — open every day 5PM–11PM. Fun for kids, families, groups. Children's party packages from €25/child.</p>
+    </div>
+    <div class="offer-block sr d2">
+      <div class="offer-num" aria-hidden="true">03</div>
+      <div class="offer-icon oi-gold" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+      </div>
+      <h3>Private Event Bookings</h3>
+      <p>Birthdays, christenings, corporate events, and parties of all kinds. We accept private bookings and make every occasion special — contact us to plan yours.</p>
+    </div>
+  </div>
+</div>
+
+<div class="gold-line"></div>
+
+<!-- ── MINI GOLF (big section) ── -->
+<section class="sec golf-section" id="golf" aria-labelledby="golf-heading">
+  <div class="wrap golf-inner">
+    <div class="golf-split">
+      <div class="golf-text sr-l">
+        <span class="label">Now Open in Larnaca</span>
+        <h2 class="sec-title" id="golf-heading">Putt Putt <em>Mini Golf</em></h2>
+        <p class="sec-body">Navigate our world-famous landmark-themed course — educational, exciting, and fun for every age. A meet-and-greet guide gets you started for the most unique experience ever.</p>
+        <div class="golf-features">
+          <div class="golf-feat sr d1">
+            <div class="golf-feat-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#6dbe8a" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h4>9 Landmark Holes</h4>
+            <p>A unique themed course inspired by world-famous locations</p>
+          </div>
+          <div class="golf-feat sr d2">
+            <div class="golf-feat-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#e07e28" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/></svg>
+            </div>
+            <h4>All Ages Welcome</h4>
+            <p>Kids, families, groups, couples — everyone enjoys it</p>
+          </div>
+          <div class="golf-feat sr d3">
+            <div class="golf-feat-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#e8b840" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            </div>
+            <h4>Open Every Day</h4>
+            <p>5 PM to 11 PM daily — no appointment needed</p>
+          </div>
+          <div class="golf-feat sr d4">
+            <div class="golf-feat-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#6dbe8a" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+            </div>
+            <h4>Party Venue</h4>
+            <p>The perfect location for children's parties and group bookings</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="golf-visual sr-r">
+        <div class="float-badge" aria-label="€25 per child">
+          <div class="fb-num">€25</div>
+          <div class="fb-lbl">per child</div>
+        </div>
+        <div class="golf-card-main">
+          <div class="golf-big-num" aria-hidden="true">€25</div>
+          <div class="golf-price-label">Children's Party Package</div>
+          <div class="golf-price-sub">All-inclusive · per child</div>
+          <div class="golf-includes" aria-label="Package includes">
+            <div class="gi-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              Mini Golf Round (with guide)
+            </div>
+            <div class="gi-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              Refreshments &amp; Soft Drinks
+            </div>
+            <div class="gi-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              Goody Bags for Every Child
+            </div>
+            <div class="gi-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              Decorations Included
+            </div>
+            <div class="gi-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              Kids Menu Available
+            </div>
+          </div>
+          <div class="golf-hours">
+            <span class="open-dot" aria-label="Open"></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            Open Every Day · 5 PM – 11 PM
+          </div>
+          <a href="#contact" class="btn-main" style="width:100%;justify-content:center;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Book a Party — 2026 Open
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="gold-line"></div>
+
+<!-- ── THE BAR & ATMOSPHERE ── -->
+<section class="sec atm-section" id="about" aria-labelledby="about-heading">
+  <div class="wrap">
+    <div class="atm-grid">
+      <div class="atm-visual sr-l" aria-label="Garden Bar atmosphere">
+        <div class="vis-lights" aria-hidden="true">
+          <div class="vis-wire" style="left:20%">
+            <div class="vis-bulb" style="top:10%;--dur:3.2s;--delay:0s"></div>
+            <div class="vis-bulb" style="top:35%;--dur:4s;--delay:0.8s"></div>
+            <div class="vis-bulb" style="top:62%;--dur:2.8s;--delay:1.5s"></div>
+          </div>
+          <div class="vis-wire" style="left:50%">
+            <div class="vis-bulb" style="top:18%;--dur:3.7s;--delay:0.4s"></div>
+            <div class="vis-bulb" style="top:44%;--dur:3.1s;--delay:1.1s"></div>
+            <div class="vis-bulb" style="top:70%;--dur:4.2s;--delay:0.2s"></div>
+          </div>
+          <div class="vis-wire" style="left:78%">
+            <div class="vis-bulb" style="top:12%;--dur:3.9s;--delay:1.3s"></div>
+            <div class="vis-bulb" style="top:38%;--dur:2.7s;--delay:0.6s"></div>
+            <div class="vis-bulb" style="top:65%;--dur:3.5s;--delay:1.8s"></div>
+          </div>
+        </div>
+        <p class="atm-quote">"A beautiful, relaxing evening with us"</p>
+        <p class="atm-sub">The Garden Bar · Larnaca, Cyprus</p>
+      </div>
+
+      <div>
+        <span class="label">The Experience</span>
+        <h2 class="sec-title" id="about-heading">More Than<br><em>a Bar</em></h2>
+        <p class="sec-body" style="margin-bottom:32px;">The Garden Bar is Larnaca's most unique outdoor venue — a lush garden lit by fairy lights where you can relax, play, and celebrate.</p>
+        <div class="atm-cards sr">
+          <div class="atm-card d1">
+            <div class="atm-card-icon green" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+            </div>
+            <div>
+              <h3>Garden Oasis</h3>
+              <p>Wooden furniture, natural shade, ambient fairy lights and a garden setting that feels unlike anywhere else in Larnaca.</p>
+            </div>
+          </div>
+          <div class="atm-card d2">
+            <div class="atm-card-icon amber" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/></svg>
+            </div>
+            <div>
+              <h3>For Everyone</h3>
+              <p>From a quiet drink to a full family party — kids, groups, couples and everyone in between is welcome at The Garden Bar.</p>
+            </div>
+          </div>
+          <div class="atm-card d3">
+            <div class="atm-card-icon gold" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div>
+              <h3>100% Recommended</h3>
+              <p>6 five-star reviews and counting. We take pride in making every visit warm, relaxed, and memorable.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="gold-line"></div>
+
+<!-- ── EVENTS ── -->
+<section class="sec events-section" id="events" aria-labelledby="events-heading">
+  <div class="wrap">
+    <div class="events-header sr">
+      <span class="label">Private Bookings</span>
+      <h2 class="sec-title" id="events-heading">Celebrate With <em>Us</em></h2>
+      <p class="sec-body">We accept reservations for events, christenings, birthdays and all kinds of parties. Contact us and we'll take care of everything.</p>
+    </div>
+    <div class="ev-grid">
+      <div class="ev-card sr d1">
+        <div class="ev-top ev-top-1" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#6dbe8a" stroke-width="1.5">
+            <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+          </svg>
+          <div class="ev-tag">Most Popular</div>
+        </div>
+        <div class="ev-body">
+          <h3>Birthday Parties</h3>
+          <p>Make their day unforgettable. Food, drinks, mini golf and all the festive touches to celebrate in style in our beautiful garden.</p>
+        </div>
+      </div>
+      <div class="ev-card sr d2">
+        <div class="ev-top ev-top-2" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#e07e28" stroke-width="1.5">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+          <div class="ev-tag">Bookings Open</div>
+        </div>
+        <div class="ev-body">
+          <h3>Christenings</h3>
+          <p>A serene garden setting to celebrate this beautiful milestone. Intimate, warm, and truly memorable for family and friends.</p>
+        </div>
+      </div>
+      <div class="ev-card sr d3">
+        <div class="ev-top ev-top-3" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#7aa0c0" stroke-width="1.5">
+            <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+          </svg>
+          <div class="ev-tag">Groups Welcome</div>
+        </div>
+        <div class="ev-body">
+          <h3>Groups &amp; Gatherings</h3>
+          <p>Corporate teams, friend groups, school outings. Our spacious outdoor venue comfortably accommodates all sizes.</p>
+        </div>
+      </div>
+    </div>
+    <div class="booking-strip sr">
+      <div>
+        <h3>Ready to Book Your Event?</h3>
+        <p>Call us or send an email — we'll handle all the details.</p>
+      </div>
+      <div class="booking-actions">
+        <a href="tel:+35799792067" class="btn-main">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.05 1.18 2 2 0 012 .01h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+          +357 99 792067
+        </a>
+        <a href="mailto:thegardenbar23@gmail.com" class="btn-ghost">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          Email Us
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="gold-line"></div>
+
+<!-- ── CONTACT ── -->
+<section class="sec contact-section" id="contact" aria-labelledby="contact-heading">
+  <div class="wrap">
+    <div class="contact-grid">
+      <div class="contact-info sr-l">
+        <span class="label">Contact &amp; Location</span>
+        <h2 class="sec-title" id="contact-heading">Come Visit <em>Us</em></h2>
+        <p>Whether it's a spontaneous evening out or a planned celebration — we'd love to welcome you. Drop in any day or get in touch to make a booking.</p>
+        <div class="cinfo-list">
+          <div class="cinfo-item">
+            <div class="cinfo-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.05 1.18 2 2 0 012 .01h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+            </div>
+            <div>
+              <div class="cinfo-lbl">Phone</div>
+              <div class="cinfo-val"><a href="tel:+35799792067">+357 99 792067</a></div>
+            </div>
+          </div>
+          <div class="cinfo-item">
+            <div class="cinfo-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </div>
+            <div>
+              <div class="cinfo-lbl">Email</div>
+              <div class="cinfo-val"><a href="mailto:thegardenbar23@gmail.com">thegardenbar23@gmail.com</a></div>
+            </div>
+          </div>
+          <div class="cinfo-item">
+            <div class="cinfo-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <div>
+              <div class="cinfo-lbl">Address</div>
+              <div class="cinfo-val">
+                <a href="https://maps.app.goo.gl/mfR6tYC7Qn9d6QVu8" target="_blank" rel="noopener noreferrer">
+                  Larnaca, Cyprus 7041<br>
+                  <span style="color:var(--gold2);font-size:13px;font-weight:700;">View on Google Maps →</span>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="cinfo-item">
+            <div class="cinfo-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            </div>
+            <div>
+              <div class="cinfo-lbl">Hours</div>
+              <div class="cinfo-val">Every Day · 5:00 PM – 11:00 PM</div>
+            </div>
+          </div>
+        </div>
+        <div class="socials" aria-label="Social media">
+          <a href="https://www.instagram.com/thegardenbar2023" target="_blank" rel="noopener noreferrer" class="soc-btn" aria-label="Instagram @thegardenbar2023">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </a>
+          <a href="https://www.facebook.com/people/The-Garden-Bar/100091802300442/" target="_blank" rel="noopener noreferrer" class="soc-btn" aria-label="Facebook">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+          </a>
+          <a href="https://maps.app.goo.gl/mfR6tYC7Qn9d6QVu8" target="_blank" rel="noopener noreferrer" class="soc-btn" aria-label="Google Maps">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="sr-r">
+        <div class="map-box">
+          <div class="map-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>The Garden Bar · Larnaca, Cyprus</span>
+          </div>
+          <div class="map-area" role="img" aria-label="Map showing location in Larnaca, Cyprus">
+            <div class="map-pin-anim">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <p>Larnaca, Cyprus 7041</p>
+            <small>The Garden Bar</small>
+            <a href="https://maps.app.goo.gl/mfR6tYC7Qn9d6QVu8" target="_blank" rel="noopener noreferrer" class="map-link-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>
+              Open in Google Maps
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <div class="logo-mark" style="width:32px;height:32px;border-radius:8px;" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#6dbe8a" stroke-width="2" style="width:18px;height:18px;">
+          <path d="M12 2c-4 4-6 8-6 11a6 6 0 0012 0c0-3-2-7-6-11z"/>
+        </svg>
+      </div>
+      <div class="foot-name">
+        The Garden Bar
+        <small>Larnaca, Cyprus · @thegardenbar2023</small>
+      </div>
+    </div>
+    <ul class="foot-links">
+      <li><a href="#about">The Bar</a></li>
+      <li><a href="#golf">Mini Golf</a></li>
+      <li><a href="#events">Events</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <p class="foot-copy">© 2026 The Garden Bar · Larnaca</p>
+  </div>
+</footer>
+
+<!-- ── SCRIPTS ── -->
+<script>
+  // Nav scroll
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 50), { passive: true });
+
+  // Hamburger
+  document.querySelector('.hamburger').addEventListener('click', function() {
+    const expanded = this.getAttribute('aria-expanded') === 'true';
+    this.setAttribute('aria-expanded', String(!expanded));
+  });
+
+  // Scroll reveal
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.sr, .sr-l, .sr-r').forEach(el => io.observe(el));
+
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const t = document.querySelector(a.getAttribute('href'));
+      if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+  });
+
+  // Particles
+  const container = document.getElementById('particles');
+  const colors = ['rgba(212,168,52,0.7)', 'rgba(45,90,61,0.7)', 'rgba(200,106,30,0.6)', 'rgba(109,190,138,0.6)'];
+  for (let i = 0; i < 28; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 4 + 2;
+    p.style.cssText = `
+      left:${Math.random()*100}%;
+      bottom:${-10 + Math.random()*10}%;
+      width:${size}px; height:${size}px;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      --dx:${(Math.random()-0.5)*120}px;
+      animation-duration:${8 + Math.random()*12}s;
+      animation-delay:${Math.random()*10}s;
+      border-radius:50%;
+    `;
+    container.appendChild(p);
+  }
+</script>
+</body>
+</html>
